@@ -2,11 +2,17 @@ import pygame
 import random
 import math
 from pathlib import Path
+import sys
+
+
+def resource_path(filename):
+    base_path = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    return str(base_path / filename)
 
 pygame.init()
 
 screen = pygame.display.set_mode((700, 700))
-pygame.display.set_caption("Sly Cooper Juomapeli")
+pygame.display.set_caption("Juomapeli")
 
 clock = pygame.time.Clock()
 
@@ -32,19 +38,18 @@ bonus_wheel_pending = False
 wheel_values = [1, 2, 3, 4, 5]
 wheel_weights = [50, 20, 15, 10, 5]
 
-asset_dir = Path(__file__).resolve().parent
-sly_img = pygame.transform.smoothscale(pygame.image.load(str(asset_dir / "sly.jpg")).convert(), (130, 130))
-bentley_img = pygame.transform.smoothscale(pygame.image.load(str(asset_dir / "bentley.jpg")).convert(), (130, 130))
-murray_img = pygame.transform.smoothscale(pygame.image.load(str(asset_dir / "murray.png")).convert(), (130, 130))
-dimitri_img = pygame.transform.smoothscale(pygame.image.load(str(asset_dir / "dimitri.jpg")).convert(), (130, 130))
+matti_img = pygame.transform.smoothscale(pygame.image.load(resource_path("matti.png")).convert_alpha(), (130, 130))
+helmi_img = pygame.transform.smoothscale(pygame.image.load(resource_path("helmi.png")).convert_alpha(), (130, 130))
+pikkumatti_img = pygame.transform.smoothscale(pygame.image.load(resource_path("matti_lapsi.png")).convert_alpha(), (130, 130))
+pikkuhelmi_img = pygame.transform.smoothscale(pygame.image.load(resource_path("helmi_lapsi.png")).convert_alpha(), (130, 130))
 
-chars = [("Sly", sly_img), ("Bentley", bentley_img), ("Murray", murray_img), ("Dimitri", dimitri_img)]
-scores = {"Sly": 0, "Bentley": 0, "Murray": 0, "Dimitri": 0}
+chars = [("matti", matti_img), ("helmi", helmi_img), ("pikkumatti", pikkumatti_img), ("pikkuhelmi", pikkuhelmi_img)]
+scores = {"matti": 0, "helmi": 0, "pikkumatti": 0, "pikkuhelmi": 0}
 name_colors = {
-    "Sly": (70, 150, 255),
-    "Bentley": (50, 210, 100),
-    "Murray": (255, 130, 190),
-    "Dimitri": (180, 100, 255),
+    "matti": (70, 150, 255),
+    "helmi": (50, 210, 100),
+    "pikkumatti": (255, 130, 190),
+    "pikkuhelmi": (180, 100, 255),
 }
 drink_amounts = {}
 gamble_player = None
@@ -55,7 +60,7 @@ spin_rect = pygame.Rect((screen.get_width() - 260) // 2, screen.get_height() - 9
 gamble_rect = pygame.Rect((screen.get_width() - 260) // 2, screen.get_height() - 100, 260, 36)
 reset_rect = pygame.Rect((screen.get_width() - 260) // 2, screen.get_height() - 55, 260, 45)
 start_y = 560
-lane_x = {"Sly": 70, "Bentley": 70, "Murray": 70, "Dimitri": 70}
+lane_x = {"matti": 70, "helmi": 70, "pikkumatti": 70, "pikkuhelmi": 70}
 
 
 def draw_centered_parts(parts, font, center):
@@ -174,7 +179,7 @@ while running:
                     if gamble_player is not None and gamble_result is None and gamble_rect.collidepoint(event.pos):
                         gamble_result = "double" if random.random() < 0.5 else "nothing"
                     elif reset_rect.collidepoint(event.pos):
-                        scores = {"Sly": 0, "Bentley": 0, "Murray": 0, "Dimitri": 0}
+                        scores = {"matti": 0, "helmi": 0, "pikkumatti": 0, "pikkuhelmi": 0}
                         drink_amounts = {}
                         game_over = False
                         last_scored = None
@@ -191,7 +196,7 @@ while running:
                         gamble_result = None
             else:
                 if button_rect.collidepoint(event.pos):
-                    chosen = random.choice(["Sly", "Bentley", "Murray", "Dimitri"])
+                    chosen = random.choice(["matti", "helmi", "pikkumatti", "pikkuhelmi"])
                     last_scored = chosen
                     scores[chosen] += 1
 
@@ -358,7 +363,7 @@ while running:
         else:
             pygame.draw.rect(screen, (0, 180, 80), button_rect)
             font = pygame.font.SysFont(None, 40)
-            text = font.render("Asia selvä siideri", True, (255, 255, 255))
+            text = font.render("Mennään eteenpäin", True, (255, 255, 255))
             screen.blit(text, text.get_rect(center=button_rect.center))
 
     pygame.display.flip()
